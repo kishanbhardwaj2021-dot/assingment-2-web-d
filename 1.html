@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Event Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    🎯 Smart Event Dashboard
+</header>
+
+<div class="container">
+
+<!-- ADD EVENT -->
+<div class="card">
+<h2>Add New Event</h2>
+
+<label>Event Title</label>
+<input id="title" placeholder="Enter event title">
+
+<label>Event Date</label>
+<input type="date" id="date" placeholder="Select date">
+
+<label>Category</label>
+<select id="select" title="Select event category">
+<option>Conference</option>
+<option>Workshop</option>
+<option>Meeting</option>
+<option>Birthday</option>
+</select>
+
+<label>Description</label>
+<textarea id="des" placeholder="Enter event description"></textarea>
+
+<button id="add">Add Event</button>
+</div>
+
+<!-- MY EVENTS -->
+<div class="card wide">
+
+<h2>My Events</h2>
+
+<div class="top-buttons">
+<button id="clearAll">Clear All Events</button>
+<button id="loadSample">Add Sample Events</button>
+</div>
+
+<div id="box" class="events">
+No events yet. Add your first event!
+</div>
+
+</div>
+</div>
+
+<!-- DOM DEMO -->
+<div class="card dom">
+<h2>DOM Manipulation Demo</h2>
+<div id="keyDisplay">You Pressed:</div>
+</div>
+
+</body>
+</html>
+
+<style>
+    body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#5de6d2,#3aa6b9);
+}
+
+header{
+color:white;
+text-align:center;
+padding:20px;
+font-size:28px;
+font-weight:bold;
+}
+
+.container{
+display:flex;
+gap:20px;
+padding:20px;
+justify-content:center;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+width:300px;
+box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+
+.wide{
+width:450px;
+}
+
+.dom{
+width:90%;
+margin:20px auto;
+}
+
+input,select,textarea{
+width:100%;
+padding:8px;
+margin:8px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#4fc3c7;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.top-buttons{
+display:flex;
+gap:10px;
+}
+
+.events{
+margin-top:15px;
+}
+
+.event{
+background:#f1f1f1;
+padding:10px;
+margin:5px 0;
+border-radius:5px;
+}
+
+#key{
+background:#f3f3f3;
+padding:10px;
+border-radius:5px;
+margin-top:10px;
+}
+</style>
+
+
+    <script>
+        let events = [];
+
+        document.getElementById("add").addEventListener("click", addEvent);
+
+        function addEvent(e) {
+            e.preventDefault();
+
+            let title = document.getElementById("title").value;
+            let date = document.getElementById("date").value;
+            let category = document.getElementById("select").value;
+            let description = document.getElementById("des").value;
+
+            console.log(title, date, category, description);
+
+
+            if (!title || !date) {
+                alert("Please fill in title and date!");
+                return;
+            }
+
+            let NewEvent = {
+                title,
+                date,
+                category,
+                description
+            };
+
+            events.push(NewEvent);
+            displayDiv(NewEvent, events.length - 1);
+
+            clearForm();
+        }
+
+        function displayDiv(event, index) {
+            const box = document.getElementById("box");
+            const div = document.createElement("div");
+            div.className = "event-card";
+
+            const title = document.createElement("h3");
+            title.textContent = event.title;
+
+            const datePara = document.createElement("p");
+            datePara.textContent = "Date: " + event.date;
+
+            const categoryPara = document.createElement("p");
+            categoryPara.textContent = "Category: " + event.category;
+
+            const descriptionPara = document.createElement("p");
+            descriptionPara.textContent = event.description;
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "x";
+            deleteBtn.className = "delete-btn";
+
+
+            deleteBtn.addEventListener("click", function () {
+                div.remove();
+
+                const eventIndex = events.indexOf(event);
+                if (eventIndex > -1) {
+                    events.splice(eventIndex, 1);
+                }
+
+            });
+
+            div.appendChild(title);
+            div.appendChild(datePara);
+            div.appendChild(categoryPara);
+            div.appendChild(descriptionPara);
+            div.appendChild(deleteBtn);
+
+            box.appendChild(div);
+        }
+
+        document.getElementById("clearAll").addEventListener("click", function () {
+            document.getElementById("box").innerHTML = "";
+            events = [];
+
+        });
+
+
+        document.getElementById("loadSample").addEventListener("click", function () {
+            const sampleData = [
+                {
+                    title: "Tech Conference",
+                    date: "2026-03-10",
+                    category: "Conference",
+                    description: "Annual tech meetup."
+                },
+                {
+                    title: "Web Workshop",
+                    date: "2026-04-15",
+                    category: "Workshop",
+                    description: "Frontend development workshop."
+                }
+            ];
+
+            sampleData.forEach(ev => {
+                events.push(ev);
+                displayDiv(ev, events.length - 1);
+            });
+            updateStats();
+        });
+
+        document.addEventListener("keydown", function (event) {
+            document.getElementById("keyDisplay").textContent = event.key;
+        });
+
+
+        function clearForm() {
+            document.getElementById("title").value = "";
+            document.getElementById("date").value = "";
+            document.getElementById("select").value = "";
+            document.getElementById("des").value = "";
+        }
+    </script>
